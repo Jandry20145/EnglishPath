@@ -12,6 +12,7 @@ export function useSpeakingRecorder() {
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [unsaved, setUnsaved] = useState<Recording>()
+  const [savedRecording, setSavedRecording] = useState<Recording>()
   const generation = useRef(0)
   const busy = useRef(false)
   const capture = useRef<{ stream: MediaStream; recorder: MediaRecorder; startedAt: number } | undefined>(undefined)
@@ -37,14 +38,15 @@ export function useSpeakingRecorder() {
     setPhase('saving')
     setError('')
     try {
-      await db.recordings.add(recording)
+      const id = await db.recordings.add(recording)
       if (operation !== generation.current) return
+      setSavedRecording({ ...recording, id })
       setUnsaved(undefined)
       setMessage('Grabación guardada en este dispositivo.')
     } catch {
       if (operation !== generation.current) return
       setUnsaved(recording)
-      setError('No se pudo guardar el audio. Puedes reintentar mientras sigas en Speaking Room.')
+      setError('No se pudo guardar el audio. Puedes reintentar antes de salir de esta práctica.')
     } finally {
       if (operation === generation.current) {
         busy.current = false
@@ -141,5 +143,5 @@ export function useSpeakingRecorder() {
     void save(unsaved, generation.current)
   }
 
-  return { phase, seconds, error, message, unsaved, start, stop, retry }
+  return { phase, seconds, error, message, unsaved, savedRecording, start, stop, retry }
 }

@@ -1,3 +1,4 @@
+import { RecordingPlayer } from './RecordingPlayer'
 import { useEffect, useState } from 'react'
 import { liveQuery } from 'dexie'
 import { Mic } from 'lucide-react'
@@ -8,16 +9,6 @@ import { useSpeakingRecorder } from './useSpeakingRecorder'
 const timeLabel = (seconds: number) => {
   const whole = Math.floor(seconds)
   return [Math.floor(whole / 60), whole % 60].map(value => String(value).padStart(2, '0')).join(':')
-}
-
-function RecordingPlayer({ audio, label }: { audio: Blob; label: string }) {
-  const [url, setUrl] = useState('')
-  useEffect(() => {
-    const objectUrl = URL.createObjectURL(audio)
-    setUrl(objectUrl)
-    return () => URL.revokeObjectURL(objectUrl)
-  }, [audio])
-  return url ? <audio controls preload="none" src={url} aria-label={label} /> : null
 }
 
 export function SpeakingRoom() {

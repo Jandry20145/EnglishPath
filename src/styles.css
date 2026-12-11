@@ -171,3 +171,42 @@
 }
 .speaking-room .recording-item audio, .speaking-pending audio { display: block; width: 100%; height: 44px; }
 .speaking-room .recording-item .button { justify-self: start; }
+
+.simulator, .simulator-review { display: grid; gap: 12px; }
+.simulator-panel, .simulator-progress {
+  min-width: 0;
+  padding: clamp(14px, 3vw, 24px);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.simulator-panel h1, .simulator-panel h2 { font-size: clamp(21px, 4vw, 28px); line-height: 1.25; margin: 0 0 10px; }
+.simulator-panel h3 { font-size: 16px; margin: 8px 0 4px; }
+.simulator-panel p, .simulator-panel fieldset { margin: 8px 0; }
+.simulator-panel ul { padding-left: 21px; list-style: disc; }
+.simulator-overview { margin: 12px 0; }
+.simulator-progress { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.simulator-clock { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 700; }
+.simulator-progress ol { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.simulator-progress li { border-radius: 7px; padding: 3px 7px; background: var(--surface-2); color: var(--muted); font-size: 12px; }
+.simulator-progress li[aria-current] { background: var(--purple-soft); color: var(--purple-dark); font-weight: 700; }
+.simulator-passage, .simulator-audio { padding: 12px; background: var(--surface-2); border-radius: 8px; }
+.simulator-passage p, .simulator-written-answer { white-space: pre-wrap; overflow-wrap: anywhere; }
+.simulator-panel audio { display: block; max-width: 100%; width: 100%; min-height: 44px; margin: 8px 0; }
+.simulator-question, .simulator-review-criteria { min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.simulator-question legend, .simulator-review-criteria legend { font-weight: 700; padding: 0 4px; }
+.simulator-question label, .simulator-review-criteria label { display: flex; align-items: center; min-height: 44px; gap: 8px; cursor: pointer; }
+.simulator-question input, .simulator-review-criteria input { flex: none; accent-color: var(--purple); }
+.simulator-editor { display: grid; gap: 6px; margin-top: 12px; font-weight: 700; }
+.simulator-editor textarea {
+  min-width: 0; min-height: 170px; padding: 8px; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--surface-2); color: var(--ink); font-size: 16px;
+}
+.simulator-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.simulator-actions .button, .simulator-review > .button { min-height: 44px; }
+.simulator-review > .button { justify-self: start; }
+.simulator-completion { color: var(--muted); font-size: 13px; }
+.simulator-panel summary { cursor: pointer; font-weight: 700; }
+.simulator-panel details { margin: 8px 0; }
+.simulator-corrections { padding-left: 22px; margin: 8px 0; list-style: decimal; }
+.simulator-corrections li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.simulator-score { font-size: 17px; }

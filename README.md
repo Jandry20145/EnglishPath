@@ -31,7 +31,7 @@ Después de editar contenido, ejecuta `npm run validate` para comprobar los glos
 - Listening Lab: mensaje de práctica leído mediante la síntesis de voz disponible en el sistema; transcripción disponible después de responder/escuchar.
 - Writing Studio: tarea original, contador, temporizador, borradores, lista de control y señales locales de gramática.
 - Speaking Room: prompt de entrevista, grabación con MediaRecorder, autoevaluación y reproducción/eliminación local.
-- Simulacro: diez preguntas gramaticales originales aleatorias y con límite de 15 minutos.
+- Simulacro B1.2 de 45 minutos: gramática, lectura y escucha con corrección automática, más escritura y expresión oral con criterios de autoevaluación. El último resultado se conserva en el navegador.
 - Cuaderno de errores: respuesta, solución, explicación, tema, fecha y recurrencia.
 
 ## Modelo de datos
@@ -48,7 +48,7 @@ El archivo de contenido [public/content/glossaries.json](public/content/glossari
 - Listening usa las voces instaladas en el navegador/sistema y no garantiza acento, voz o disponibilidad offline uniforme. No se adjuntan audios de terceros.
 - Writing muestra recuento de palabras y patrones locales explícitos; no ofrece corrección inteligente ni una calificación oficial.
 - Speaking guarda audio local, pero no transcribe ni puntúa pronunciación automáticamente. El micrófono requiere permiso del navegador.
-- El primer simulacro cubre Grammar and Use of English. El formato real de la universidad aún no se conoce y debe configurarse cuando se obtengan sus instrucciones.
+- El simulacro usa materiales de práctica originales. El formato de la evaluación universitaria puede variar.
 - El algoritmo de vocabulario es una adaptación sencilla de repetición espaciada con intervalos 1 y 6 días y un factor de facilidad; no es una implementación validada de SM-2.
 - La app no incluye por ahora perfiles, estadísticas por habilidad con historial temporal ni temporizador de estudio acumulado.
 
