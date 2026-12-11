@@ -3,6 +3,7 @@ import { liveQuery } from 'dexie'
 import { db } from './db'
 import type { ExamResult } from './data/exam'
 import { buildPracticeTips, isReviewSkill, progressPoint, progressSkills, type ProgressSkill } from './data/examProgress'
+import { WeeklyPractice } from './WeeklyPractice'
 
 type RecentExams = { results: ExamResult[]; total: number }
 type Destination = ProgressSkill | 'history' | 'exam'
@@ -27,13 +28,14 @@ export function ExamProgress({ onNavigate }: { onNavigate: (target: Destination)
     return () => subscription.unsubscribe()
   }, [])
 
-  if (!data?.results.length) return <section className="panel home-exam-panel" aria-labelledby="home-progress-title">
+  const weekly = <WeeklyPractice results={data?.results ?? []} onNavigate={onNavigate} />
+  if (!data?.results.length) return <>{weekly}<section className="panel home-exam-panel" aria-labelledby="home-progress-title">
     <h2 id="home-progress-title">Evolución por destreza</h2>
     {loadError ? <p role="alert">No se pudo cargar el historial de simulacros.</p> :
       data ? <><p>Completa un simulacro para ver tus resultados y recibir recomendaciones de práctica.</p>
         <button type="button" className="button subtle" onClick={() => onNavigate('exam')}>Ir al simulacro</button></> :
         <p role="status">Cargando resultados…</p>}
-  </section>
+  </section></>
 
   const points = data.results.map((result, index) => ({
     id: result.id,
@@ -45,7 +47,7 @@ export function ExamProgress({ onNavigate }: { onNavigate: (target: Destination)
   const tips = buildPracticeTips(data.results)
   const sampleCount = Math.min(data.results.length, 3)
 
-  return <div className="home-exam-insights">
+  return <>{weekly}<div className="home-exam-insights">
     <section className="panel home-exam-panel" aria-labelledby="home-progress-title">
       <h2 id="home-progress-title">Evolución por destreza</h2>
       <p>{points.length === 1 ? 'Tu primer resultado. Completa otro simulacro para ver cómo cambia.' :
@@ -88,5 +90,5 @@ export function ExamProgress({ onNavigate }: { onNavigate: (target: Destination)
         })}
       </ul>
     </section>
-  </div>
+  </div></>
 }
