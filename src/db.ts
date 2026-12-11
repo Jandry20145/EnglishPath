@@ -2,7 +2,7 @@ import Dexie, { type EntityTable } from 'dexie'
 
 export type Attempt = { id?: number; exerciseId: string; topic: string; prompt: string; answer: string; correctAnswer: string; correct: boolean; explanation: string; createdAt: string }
 export type Mistake = { id?: number; exerciseId: string; topic: string; prompt: string; answer: string; correctAnswer: string; explanation: string; createdAt: string; count: number }
-export type Writing = { id?: number; title: string; text: string; createdAt: string; updatedAt: string }
+export type Writing = { id?: number; taskId?: string; title: string; text: string; createdAt: string; updatedAt: string }
 export type VocabProgress = { id: string; state: 'new' | 'learning' | 'known' | 'difficult'; repetitions: number; interval: number; ease: number; dueAt: string; updatedAt: string }
 export type Recording = { id?: number; title: string; mimeType: string; audio: Blob; createdAt: string; duration: number }
 
