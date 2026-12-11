@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { studyGuides } from './data/resources'
+import { getResourceExercises, listeningTranscript } from './data/resourceExercises'
+import { QuestionCard } from './QuestionCard'
 
 const categories = ['Todos', ...new Set(studyGuides.map(guide => guide.category))]
 const normalize = (text: string) => text.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '')
 
-export function Resources() {
+export function Resources({ refresh }: { refresh: () => Promise<void> }) {
   const [category, setCategory] = useState('Todos')
   const [query, setQuery] = useState('')
   const terms = normalize(query).trim().split(/\s+/)
@@ -37,10 +39,31 @@ export function Resources() {
         <p>{guide.rule}</p>
         <ul>{guide.examples.map(([english, spanish]) => <li key={english}><b lang="en">{english}</b><span>{spanish}</span></li>)}</ul>
         <p><strong>Para recordar.</strong> {guide.tip}</p>
+        {guide.id === 'listening' && <section className="resource-audio" aria-label="Audio de práctica">
+          <h3>A change to the museum tour</h3>
+          <p>Escucha el mensaje en inglés y responde las dos preguntas.</p>
+          <audio controls preload="none" src="/audio/museum-tour.mp3" aria-label="Mensaje sobre la visita al museo" />
+          <details>
+            <summary>Ver transcripción</summary>
+            <p lang="en">{listeningTranscript}</p>
+          </details>
+        </section>}
         <p><strong>Practica.</strong> {guide.practice}</p>
         <details>
           <summary>Ver respuesta modelo</summary>
           <p lang="en">{guide.model}</p>
+        </details>
+        <details className="resource-exercises">
+          <summary>Ejercicios interactivos</summary>
+          <div className="question-stack">
+            {getResourceExercises(guide.id).map(question => <QuestionCard
+              key={question.id}
+              question={question}
+              topic={`Recursos: ${guide.title}`}
+              refresh={refresh}
+              compact
+            />)}
+          </div>
         </details>
       </article>)}
     </div>

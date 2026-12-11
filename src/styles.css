@@ -47,3 +47,10 @@
 .resource-guide summary { cursor: pointer; font-weight: 700; color: var(--purple-dark); }
 .resource-guide details p { margin: 8px 0 0; }
 @media (max-width: 720px) { .resource-list { grid-template-columns: minmax(0, 1fr); } }
+
+.resource-audio { margin-bottom: 14px; padding: 12px; border-radius: 8px; background: var(--surface-2); }
+.resource-audio h3 { margin: 0 0 6px; font-size: 15px; }
+.resource-audio audio { display: block; width: 100%; margin-bottom: 10px; }
+.resource-exercises { margin-top: 12px; }
+.resource-exercises .question-stack { margin-top: 10px; }
+.resource-exercises .option { text-align: left; }
