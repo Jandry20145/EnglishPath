@@ -1,14 +1,16 @@
+import { Resources } from './Resources'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Activity, ArrowDownToLine, ArrowLeft, ArrowRight, BookOpen, Bookmark, Brain, Check, CheckCircle2, ChevronDown, Clock3, FileText, Headphones, Home, Lightbulb, Menu, Mic, Moon, Play, RotateCcw, Save, Search, Settings, ShieldCheck, Sun, Target, Trash2, Trophy, Volume2, X } from 'lucide-react'
 import { db, exportBackup, importBackup, recordAttempt, type Recording } from './db'
 import { grammarModules, type Question } from './data/grammar'
 import glossaries from '../public/content/glossaries.json'
 
-type Page = 'dashboard' | 'grammar' | 'vocabulary' | 'reading' | 'listening' | 'writing' | 'speaking' | 'exam' | 'mistakes' | 'settings'
+type Page = 'dashboard' | 'grammar' | 'vocabulary' | 'reading' | 'listening' | 'writing' | 'speaking' | 'exam' | 'mistakes' | 'settings' | 'resources'
 type Glossary = { unit: number; title: string; source: string; pageCount: number; rawText: string }
 type Card = { id: string; term: string; meaning: string; category: string; lesson: string }
 const menu: { id: Page; label: string; icon: typeof Home; group?: string }[] = [
   { id: 'dashboard', label: 'Inicio', icon: Home }, { id: 'grammar', label: 'Grammar Academy', icon: BookOpen, group: 'Aprender' },
+  { id: 'resources', label: 'Recursos', icon: Lightbulb },
   { id: 'vocabulary', label: 'Vocabulary Lab', icon: Bookmark }, { id: 'reading', label: 'Reading Lab', icon: FileText }, { id: 'listening', label: 'Listening Lab', icon: Headphones },
   { id: 'writing', label: 'Writing Studio', icon: Save }, { id: 'speaking', label: 'Speaking Room', icon: Mic },
   { id: 'exam', label: 'Simulacro', icon: Target, group: 'Preparación' }, { id: 'mistakes', label: 'Cuaderno de errores', icon: Brain },
@@ -92,6 +94,7 @@ export default function App() {
       <header className="topbar"><button className="icon-button mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Abrir menú"><Menu size={19}/></button><div className="breadcrumbs"><span>EnglishPath</span><span>/</span><b>{active.label}</b></div><div className="top-actions"><div className="streak-pill"><span>✦</span> {local.practiceDays?`${local.practiceDays} días de práctica`:'Empieza tu racha'}</div><button className="icon-button" onClick={() => setDark(v=>!v)} aria-label="Cambiar tema">{dark?<Sun size={17}/>:<Moon size={17}/>}</button><div className="avatar small">EP</div></div></header>
       <div className="page-content">
         {page==='dashboard'&&<Dashboard local={local} setPage={setPage} dailyGoal={dailyGoal}/>}
+        {page==='resources'&&<Resources/>}
         {page==='grammar'&&<GrammarPage refresh={local.refresh} threshold={passThreshold}/>}
         {page==='vocabulary'&&<VocabularyPage refresh={local.refresh}/>}
         {page==='reading'&&<ReadingPage refresh={local.refresh}/>}
