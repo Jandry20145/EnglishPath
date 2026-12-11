@@ -12,8 +12,10 @@ export type AutoPart = {
   questions: Question[]
 }
 
+export type ReviewSkill = 'writing' | 'speaking'
+
 export type ExamResult = {
-  id: 'latest'
+  id: string
   completedAt: string
   parts: { title: AutoPart['title']; responses: { prompt: string; answer: string; correctAnswer: string; explanation: string }[] }[]
   readingId: string
@@ -22,6 +24,13 @@ export type ExamResult = {
   writingText: string
   speakingId: string
   recordingId?: number
+  review?: Partial<Record<ReviewSkill, string[]>>
+}
+
+export function partScore(part: ExamResult['parts'][number]) {
+  const total = part.responses.length
+  const correct = part.responses.filter(row => row.answer === row.correctAnswer).length
+  return { correct, total, percentage: total ? Math.round(correct / total * 100) : 0 }
 }
 
 function shuffled<T>(items: T[]): T[] {
@@ -49,7 +58,7 @@ export function createExam() {
     { title: 'Lectura', questions: reading.questions },
     { title: 'Escucha', questions: listening.questions }
   ]
-  return { parts, reading, listening, writing: pick(writingTasks), speaking: pick(speakingScenarios) }
+  return { id: crypto.randomUUID(), parts, reading, listening, writing: pick(writingTasks), speaking: pick(speakingScenarios) }
 }
 
 export type ExamPaper = ReturnType<typeof createExam>

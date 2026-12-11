@@ -31,7 +31,7 @@ Después de editar contenido, ejecuta `npm run validate` para comprobar los glos
 - Listening Lab: mensaje de práctica leído mediante la síntesis de voz disponible en el sistema; transcripción disponible después de responder/escuchar.
 - Writing Studio: tarea original, contador, temporizador, borradores, lista de control y señales locales de gramática.
 - Speaking Room: prompt de entrevista, grabación con MediaRecorder, autoevaluación y reproducción/eliminación local.
-- Simulacro B1.2 de 45 minutos: gramática, lectura y escucha con corrección automática, más escritura y expresión oral con criterios de autoevaluación. El último resultado se conserva en el navegador.
+- Simulacro B1.2 de 45 minutos: gramática, lectura y escucha con corrección automática, más escritura y expresión oral con criterios de autoevaluación. El historial local permite volver a cada intento, comparar destrezas y conservar los criterios de autoevaluación marcados.
 - Cuaderno de errores: respuesta, solución, explicación, tema, fecha y recurrencia.
 
 ## Modelo de datos

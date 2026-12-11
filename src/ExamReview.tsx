@@ -1,20 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { RecordingPlayer } from './RecordingPlayer'
-import type { ExamResult } from './data/exam'
+import { partScore, type ExamResult } from './data/exam'
 import { listeningLessons } from './data/listening'
 import { readingLessons } from './data/reading'
 import { speakingScenarios } from './data/speaking'
 import { writingTasks } from './data/writing'
-import { db, type Recording } from './db'
+import { db, saveExamCriterion, type Recording } from './db'
 
-const countCorrect = (responses: ExamResult['parts'][number]['responses']) =>
-  responses.filter(row => row.answer === row.correctAnswer).length
-
-export function ExamReview({ result, onClose }: { result: ExamResult; onClose: () => void }) {
+export function ExamReview({ result, onClose, backLabel }: { result: ExamResult; onClose: () => void; backLabel: string }) {
   const [audio, setAudio] = useState<Recording | null>()
   const heading = useRef<HTMLHeadingElement>(null)
   const total = result.parts.reduce((sum, part) => sum + part.responses.length, 0)
-  const correct = result.parts.reduce((sum, part) => sum + countCorrect(part.responses), 0)
+  const correct = result.parts.reduce((sum, part) => sum + partScore(part).correct, 0)
   const reading = readingLessons.find(item => item.id === result.readingId)
   const listening = listeningLessons.find(item => item.id === result.listeningId)
   const writing = writingTasks.find(item => item.id === result.writingId)
@@ -41,7 +38,7 @@ export function ExamReview({ result, onClose }: { result: ExamResult; onClose: (
       <p>La nota incluye gramática, lectura y escucha. Revisa escritura y expresión oral con sus criterios.</p>
     </header>
     {result.parts.map(part => <details className="panel simulator-panel" key={part.title}>
-      <summary>{part.title} · {countCorrect(part.responses)} de {part.responses.length}</summary>
+      <summary>{part.title} · {partScore(part).correct} de {part.responses.length}</summary>
       {part.title === 'Lectura' && reading && <details>
         <summary>Volver al texto</summary>
         <article className="simulator-passage" lang="en">
@@ -69,7 +66,8 @@ export function ExamReview({ result, onClose }: { result: ExamResult; onClose: (
       <h3>Tu texto</h3>
       {result.writingText.trim() ? <p className="simulator-written-answer" lang="en">{result.writingText}</p> : <p>No dejaste un texto.</p>}
       {writing && <>
-        <ReviewCriteria items={writing.criteria} />
+        {result.writingText.trim() && <ReviewCriteria items={writing.criteria} marks={result.review?.writing}
+          onChange={(criterion, checked) => saveExamCriterion(result.id, 'writing', criterion, checked)} />}
         <details>
           <summary>Ver ejemplo de respuesta</summary>
           {writing.model.map((paragraph, index) => <p className="simulator-written-answer" lang="en" key={index}>{paragraph}</p>)}
@@ -83,22 +81,53 @@ export function ExamReview({ result, onClose }: { result: ExamResult; onClose: (
         <p>{result.recordingId === undefined ? 'No guardaste una respuesta oral.' :
           audio === null ? 'La grabación ya no está disponible en este navegador.' : 'Cargando grabación…'}</p>}
       {speaking && <>
-        <ReviewCriteria items={speaking.review} />
+        {audio && <ReviewCriteria items={speaking.review} marks={result.review?.speaking}
+          onChange={(criterion, checked) => saveExamCriterion(result.id, 'speaking', criterion, checked)} />}
         <details>
           <summary>Ver ejemplo de respuesta</summary>
           <p lang="en">{speaking.model}</p>
         </details>
       </>}
     </details>
-    <button type="button" className="button subtle" onClick={onClose}>Volver al simulacro</button>
+    <button type="button" className="button subtle" onClick={onClose}>{backLabel}</button>
   </section>
 }
 
-function ReviewCriteria({ items }: { items: [aspect: string, criterion: string][] }) {
-  return <fieldset className="simulator-review-criteria">
-    <legend>Criterios de revisión</legend>
-    {items.map(([aspect, criterion]) => <label key={aspect}>
-      <input type="checkbox" /><span><strong>{aspect}.</strong> {criterion}</span>
-    </label>)}
-  </fieldset>
+function ReviewCriteria({ items, marks, onChange }: {
+  items: [aspect: string, criterion: string][]
+  marks?: string[]
+  onChange: (criterion: string, checked: boolean) => Promise<void>
+}) {
+  const [selected, setSelected] = useState(() => new Set(marks))
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState(false)
+
+  async function toggle(aspect: string, checked: boolean) {
+    const previous = selected
+    const next = new Set(previous)
+    if (checked) next.add(aspect)
+    else next.delete(aspect)
+    setSelected(next)
+    setSaving(true)
+    setError(false)
+    try {
+      await onChange(aspect, checked)
+    } catch {
+      setSelected(previous)
+      setError(true)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return <>
+    <fieldset className="simulator-review-criteria" disabled={saving}>
+      <legend>Criterios de revisión</legend>
+      {items.map(([aspect, criterion]) => <label key={aspect}>
+        <input type="checkbox" checked={selected.has(aspect)} onChange={event => void toggle(aspect, event.target.checked)} />
+        <span><strong>{aspect}.</strong> {criterion}</span>
+      </label>)}
+    </fieldset>
+    {error && <p role="alert">No se pudo guardar el criterio. Intenta marcarlo de nuevo.</p>}
+  </>
 }

@@ -1,31 +1,35 @@
 import { useEffect, useRef, useState } from 'react'
+import { liveQuery } from 'dexie'
 import { createExam, examMinutes, examSections, type ExamPaper, type ExamResult } from './data/exam'
 import type { Question } from './data/grammar'
 import { db, saveExamResult, type Attempt } from './db'
 import { ExamReview } from './ExamReview'
+import { ExamHistory } from './ExamHistory'
 import { useSpeakingRecorder } from './useSpeakingRecorder'
 
 export function Exam({ refresh }: { refresh: () => Promise<void> }) {
   const [paper, setPaper] = useState<ExamPaper>()
-  const [latest, setLatest] = useState<ExamResult>()
-  const [reviewing, setReviewing] = useState(false)
+  const [results, setResults] = useState<ExamResult[]>()
+  const [reviewing, setReviewing] = useState<ExamResult>()
+  const [showHistory, setShowHistory] = useState(false)
   const [loadError, setLoadError] = useState(false)
 
   useEffect(() => {
-    let active = true
-    db.examResults.get('latest').then(result => {
-      if (active) setLatest(result)
-    }).catch(() => { if (active) setLoadError(true) })
-    return () => { active = false }
+    const subscription = liveQuery(() => db.examResults.orderBy('completedAt').reverse().toArray())
+      .subscribe({ next: setResults, error: () => setLoadError(true) })
+    return () => subscription.unsubscribe()
   }, [])
 
   if (paper) return <ExamAttempt paper={paper} onDone={result => {
-    setLatest(result)
     setPaper(undefined)
-    setReviewing(true)
+    setReviewing(result)
     void refresh().catch(() => {})
   }} />
-  if (reviewing && latest) return <ExamReview result={latest} onClose={() => setReviewing(false)} />
+  if (reviewing) return <ExamReview key={reviewing.id} result={results?.find(item => item.id === reviewing.id) ?? reviewing}
+    onClose={() => setReviewing(undefined)} backLabel={showHistory ? 'Volver al historial' : 'Volver al simulacro'} />
+  if (showHistory) return <ExamHistory results={results ?? []} loading={!results && !loadError} error={loadError}
+    onOpen={setReviewing} onClose={() => setShowHistory(false)} />
+  const latest = results?.[0]
 
   return <section className="panel simulator-panel" aria-labelledby="simulator-title">
     <h1 id="simulator-title">Simulacro B1.2</h1>
@@ -37,12 +41,13 @@ export function Exam({ refresh }: { refresh: () => Promise<void> }) {
       <li><strong>Escritura.</strong> Redacta un texto según la consigna.</li>
       <li><strong>Expresión oral.</strong> Graba una respuesta breve con el micrófono.</li>
     </ul>
-    <p>Al finalizar verás la nota de las preguntas objetivas. La escritura y el audio se revisan con ejemplos y criterios de autoevaluación. El resultado se guarda en este navegador.</p>
+    <p>Al finalizar verás la nota de las preguntas objetivas. La escritura y el audio se revisan con ejemplos y criterios de autoevaluación. Cada intento queda en el historial de este navegador.</p>
     <div className="simulator-actions">
       <button type="button" className="button primary" onClick={() => setPaper(createExam())}>Empezar simulacro</button>
-      {latest && <button type="button" className="button subtle" onClick={() => setReviewing(true)}>Ver último resultado</button>}
+      <button type="button" className="button subtle" onClick={() => setShowHistory(true)}>Ver historial</button>
+      {latest && <button type="button" className="button subtle" onClick={() => setReviewing(latest)}>Ver último resultado</button>}
     </div>
-    {loadError && <p role="alert">No se pudo cargar el último resultado de este navegador.</p>}
+    {loadError && <p role="alert">No se pudo cargar el historial de este navegador.</p>}
   </section>
 }
 
@@ -95,7 +100,7 @@ function ExamAttempt({ paper, onDone }: { paper: ExamPaper; onDone: (result: Exa
       })
     }))
     const result: ExamResult = {
-      id: 'latest', completedAt, parts, readingId: paper.reading.id, listeningId: paper.listening.id,
+      id: paper.id, completedAt, parts, readingId: paper.reading.id, listeningId: paper.listening.id,
       writingId: paper.writing.id, writingText: writing, speakingId: paper.speaking.id, recordingId: recording?.id
     }
     try {
