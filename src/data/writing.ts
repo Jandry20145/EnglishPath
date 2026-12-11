@@ -13,7 +13,7 @@ export type WritingTask = {
 export const writingTasks: WritingTask[] = [
   {
     id: 'weekend-plan',
-    title: 'Un fin de semana con un amigo',
+    title: 'Un plan de fin de semana',
     format: 'Correo informal',
     scenario: 'Your English-speaking friend Sam is visiting your city next month. Write an email to help Sam plan the visit.',
     points: [
@@ -39,7 +39,7 @@ export const writingTasks: WritingTask[] = [
   },
   {
     id: 'damaged-order',
-    title: 'Pedir ayuda con un pedido',
+    title: 'Un pedido dañado',
     format: 'Correo a atención al cliente',
     scenario: 'A lamp you ordered online arrived damaged. Write to customer service and explain what you need.',
     points: [
@@ -65,7 +65,7 @@ export const writingTasks: WritingTask[] = [
   },
   {
     id: 'cafe-review',
-    title: 'Reseñar un lugar del barrio',
+    title: 'Reseña de un lugar',
     format: 'Reseña',
     scenario: 'Write a review of a café, library or community centre you visited for a local website.',
     points: [
@@ -89,7 +89,7 @@ export const writingTasks: WritingTask[] = [
   },
   {
     id: 'neighbourhood-forum',
-    title: 'Proponer una mejora para el barrio',
+    title: 'Una mejora para el barrio',
     format: 'Publicación de foro',
     scenario: 'A neighbourhood forum is collecting ideas for improving a small public park. Write a post proposing one change.',
     points: [
@@ -113,7 +113,7 @@ export const writingTasks: WritingTask[] = [
   },
   {
     id: 'missed-bus',
-    title: 'Contar un imprevisto de camino',
+    title: 'Perder el autobús',
     format: 'Relato breve',
     scenario: 'Write a short story that begins with “By the time I reached the bus stop, the bus had already left.”',
     points: [
