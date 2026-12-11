@@ -1,4 +1,5 @@
 import { Exam } from './Exam'
+import { ExamProgress } from './ExamProgress'
 import { SpeakingRoom } from './SpeakingRoom'
 import { WritingStudio } from './WritingStudio'
 import { Reading } from './Reading'
@@ -62,11 +63,20 @@ function useLocalData() {
 }
 
 export default function App() {
-  const [page, setPage] = useState<Page>('dashboard'); const [mobileOpen, setMobileOpen] = useState(false)
+  const [page, setActivePage] = useState<Page>('dashboard'); const [mobileOpen, setMobileOpen] = useState(false)
+  const [examHistory, setExamHistory] = useState(false)
   const [dark, setDark] = useState(localStorage.getItem('englishpath-theme') === 'dark')
   const [dailyGoal, setDailyGoal] = useState(Number(localStorage.getItem('englishpath-goal') ?? 20))
   const [passThreshold, setPassThreshold] = useState(Number(localStorage.getItem('englishpath-pass-threshold') ?? 80))
   const local = useLocalData()
+  function setPage(next: Page) {
+    setExamHistory(false)
+    setActivePage(next)
+  }
+  function openExamHistory() {
+    setExamHistory(true)
+    setActivePage('exam')
+  }
   useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; localStorage.setItem('englishpath-theme', dark ? 'dark' : 'light') }, [dark])
   const active = menu.find(item => item.id === page)!
   return <div className="app-shell">
@@ -79,7 +89,7 @@ export default function App() {
     <main className="main-area">
       <header className="topbar"><button className="icon-button mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Abrir menú"><Menu size={19}/></button><div className="breadcrumbs"><span>EnglishPath</span><span>/</span><b>{active.label}</b></div><div className="top-actions"><div className="streak-pill"><span>✦</span> {local.practiceDays?`${local.practiceDays} días de práctica`:'Empieza tu racha'}</div><button className="icon-button" onClick={() => setDark(v=>!v)} aria-label="Cambiar tema">{dark?<Sun size={17}/>:<Moon size={17}/>}</button><div className="avatar small">EP</div></div></header>
       <div className="page-content">
-        {page==='dashboard'&&<Dashboard local={local} setPage={setPage} dailyGoal={dailyGoal}/>}
+        {page==='dashboard'&&<Dashboard local={local} setPage={setPage} dailyGoal={dailyGoal} openExamHistory={openExamHistory}/>}
         {page==='resources'&&<Resources refresh={local.refresh}/>}
         {page==='grammar'&&<GrammarPage refresh={local.refresh} threshold={passThreshold}/>}
         {page==='vocabulary'&&<VocabularyPage refresh={local.refresh}/>}
@@ -87,7 +97,7 @@ export default function App() {
         {page==='listening'&&<Listening refresh={local.refresh}/>}
         {page==='writing'&&<WritingStudio refresh={local.refresh}/>}
         {page==='speaking'&&<SpeakingRoom/>}
-        {page==='exam'&&<Exam refresh={local.refresh}/>}
+        {page==='exam'&&<Exam refresh={local.refresh} initialHistory={examHistory}/>}
         {page==='mistakes'&&<MistakesPage/>}
         {page==='settings'&&<SettingsPage dailyGoal={dailyGoal} setDailyGoal={setDailyGoal} passThreshold={passThreshold} setPassThreshold={setPassThreshold} dark={dark} setDark={setDark} refresh={local.refresh}/>}
       </div>
@@ -98,13 +108,18 @@ export default function App() {
 
 function PageTitle({eyebrow,title,sub,aside}:{eyebrow:string;title:string;sub:string;aside?:React.ReactNode}) { return <div className="page-heading"><div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1><p>{sub}</p></div>{aside}</div> }
 function StatCard({label,value,detail,icon:Icon,tone}:{label:string;value:string|number;detail:string;icon:typeof Activity;tone:string}) { return <div className="stat-card"><div className={`stat-icon ${tone}`}><Icon size={19}/></div><div className="stat-label">{label}</div><div className="stat-value">{value}</div><div className="stat-detail">{detail}</div></div> }
-function Dashboard({local,setPage,dailyGoal}:{local:ReturnType<typeof useLocalData>;setPage:(p:Page)=>void;dailyGoal:number}) {
+function Dashboard({local,setPage,dailyGoal,openExamHistory}:{local:ReturnType<typeof useLocalData>;setPage:(p:Page)=>void;dailyGoal:number;openExamHistory:()=>void}) {
   const daysLeft = Math.max(0,Math.ceil((new Date('2026-12-23T00:00:00-05:00').getTime()-Date.now())/86400000))
   const accuracy = local.attempts?Math.round(local.correct/local.attempts*100):0
   return <>
     <div className="welcome-row"><PageTitle eyebrow="MI PLAN DE ESTUDIO · OBJETIVO B1.2" title="Hola, vamos paso a paso." sub="Una práctica enfocada hoy te acerca a tu examen."/><div className="date-chip"><Clock3 size={16}/><b>{daysLeft}</b><span>días para el examen</span></div></div>
     <section className="hero-card"><div className="hero-copy"><div className="hero-kicker"><span className="live-dot"/> TU RUTA PERSONAL</div><h2>Tu próxima sesión<br/><em>empieza aquí.</em></h2><p>Consolida gramática, vocabulario y comprensión con una práctica corta que se adapta a tus errores.</p><button className="button primary" onClick={()=>setPage('grammar')}>Continuar aprendizaje <ArrowRight size={16}/></button></div><div className="hero-progress"><div className="ring" style={{'--progress':`${Math.round(local.topicsCovered/14*100)}%`} as React.CSSProperties}><div><b>{Math.round(local.topicsCovered/14*100)}%</b><span>DE LA RUTA</span></div></div><span>Módulos con práctica</span><small>{local.topicsCovered} de 14 · sin nota de dominio</small></div><div className="hero-decoration one"/><div className="hero-decoration two"/></section>
     <div className="stats-grid"><StatCard label="Ejercicios" value={local.attempts} detail="respuestas registradas" icon={Activity} tone="lavender"/><StatCard label="Precisión" value={`${accuracy}%`} detail="aciertos acumulados" icon={Target} tone="mint"/><StatCard label="Temas por repasar" value={local.mistakes} detail="errores guardados" icon={Brain} tone="amber"/><StatCard label="Textos guardados" value={local.writingCount} detail="en tu Writing Studio" icon={FileText} tone="blue"/></div>
+    <ExamProgress onNavigate={target => {
+      if (target === 'history') openExamHistory()
+      else setPage(target)
+      window.scrollTo(0, 0)
+    }} />
     <div className="dashboard-grid"><section className="panel continue-panel"><div className="panel-head"><div><span className="eyebrow">CONTINUE LEARNING</span><h3>Elige tu práctica de hoy</h3></div><button className="text-button" onClick={()=>setPage('grammar')}>Ver ruta <ArrowRight size={14}/></button></div><div className="continue-card" onClick={()=>setPage(local.weaknesses.length?'mistakes':'grammar')} role="button" tabIndex={0}><div className="continue-icon"><BookOpen size={20}/></div><div className="grow"><b>{local.weaknesses[0]?`Repasa: ${local.weaknesses[0].topic}`:`Siguiente: ${local.nextTopic}`}</b><span>{local.weaknesses.length?'Cuaderno de errores · práctica dirigida':'Grammar · B1.2 · 10 preguntas'}</span><div className="mini-progress"><i style={{width:`${Math.min(100,local.attempts*5)}%`}}/></div></div><ArrowRight size={17}/></div><div className="skill-list">{[['Grammar',local.attempts?`${Math.min(100,local.attempts*3)}%`:'Comienza'],['Vocabulary',`${cards.length} palabras`],['Reading',`${readingLessons.length} textos B1.2`],['Listening','Audio del navegador']].map(([name,value])=><div className="skill-row" key={name}><span>{name}</span><b>{value}</b></div>)}</div></section><section className="panel goal-panel"><div className="panel-head"><div><span className="eyebrow">DAILY GOAL</span><h3>Tu compromiso diario</h3></div><div className="goal-icon"><Target size={18}/></div></div><div className="goal-number"><b>{Math.min(local.todayAttempts,dailyGoal)}</b><span>de {dailyGoal} ejercicios hoy</span></div><div className="goal-bar"><i style={{width:`${Math.min(100,local.todayAttempts/dailyGoal*100)}%`}}/></div><p>Un objetivo pequeño y constante ayuda a sostener el progreso.</p><button className="button subtle full" onClick={()=>setPage('settings')}>Ajustar mi meta <ArrowRight size={15}/></button></section></div>
     <div className="dashboard-bottom"><div className="soft-callout"><div className="callout-icon"><Lightbulb size={18}/></div><div><b>Tu cuaderno crece contigo</b><span>Los errores de las prácticas se guardan para que puedas volver a ellos.</span></div><button className="text-button" onClick={()=>setPage('mistakes')}>Revisar <ArrowRight size={14}/></button></div>{local.weaknesses.length?<div className="weakness-card"><div className="weakness-head"><span className="eyebrow">YOUR WEAKNESSES</span><button className="text-button" onClick={()=>setPage('mistakes')}>Revisar todo <ArrowRight size={13}/></button></div>{local.weaknesses.slice(0,2).map(item=><div className="weakness-row" key={item.topic}><span>{item.topic}</span><b>{item.count} {item.count===1?'error':'errores'}</b></div>)}</div>:<span className="small-muted">Tus cifras reflejan únicamente la actividad real en este navegador.</span>}</div>
   </>

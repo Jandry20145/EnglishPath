@@ -7,11 +7,11 @@ import { ExamReview } from './ExamReview'
 import { ExamHistory } from './ExamHistory'
 import { useSpeakingRecorder } from './useSpeakingRecorder'
 
-export function Exam({ refresh }: { refresh: () => Promise<void> }) {
+export function Exam({ refresh, initialHistory = false }: { refresh: () => Promise<void>; initialHistory?: boolean }) {
   const [paper, setPaper] = useState<ExamPaper>()
   const [results, setResults] = useState<ExamResult[]>()
   const [reviewing, setReviewing] = useState<ExamResult>()
-  const [showHistory, setShowHistory] = useState(false)
+  const [showHistory, setShowHistory] = useState(initialHistory)
   const [loadError, setLoadError] = useState(false)
 
   useEffect(() => {
