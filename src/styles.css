@@ -136,3 +136,38 @@
   .writing-pickers .button { justify-self: start; }
   .writing-studio .editor-toolbar label { flex: auto; width: 100%; }
 }
+
+.speaking-picker { display: grid; gap: 6px; padding: 14px; margin-bottom: 14px; }
+.speaking-picker select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 16px;
+}
+.speaking-room .speaking-prompt, .speaking-room .speaking-aside { min-width: 0; }
+.speaking-room .speaking-prompt { padding: clamp(14px, 4vw, 23px); }
+.speaking-room .speaking-prompt h2 { margin: 0 0 6px; }
+.speaking-room .speaking-prompt p, .speaking-instructions, .speaking-review p { font-size: 14px; line-height: 1.55; }
+.speaking-instructions { margin: 12px 0; padding: 11px 13px; background: var(--surface-2); border-radius: 8px; }
+.speaking-instructions ul { margin: 8px 0 0; padding-left: 19px; list-style: disc; }
+.speaking-example summary { cursor: pointer; font-size: 14px; font-weight: 700; }
+.speaking-example p { margin-top: 8px; }
+.speaking-room .record-controls { flex-wrap: wrap; gap: 10px; }
+.speaking-room .record-button, .speaking-room .button { min-height: 44px; }
+.speaking-room .record-button, .speaking-room .record-controls > span, .speaking-room .checkline { font-size: 13px; }
+.speaking-room .record-button { background: #a93049; }
+.speaking-room .record-button.recording { background: #34374a; }
+.speaking-review { display: flex; flex-direction: column; }
+.speaking-room .recording-item { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.speaking-room .recording-label b, .speaking-room .recording-label span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.speaking-room .recording-item audio, .speaking-pending audio { display: block; width: 100%; height: 44px; }
+.speaking-room .recording-item .button { justify-self: start; }
