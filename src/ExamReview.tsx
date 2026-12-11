@@ -37,7 +37,7 @@ export function ExamReview({ result, onClose }: { result: ExamResult; onClose: (
   return <section className="simulator-review" aria-labelledby="simulator-result-title">
     <header className="panel simulator-panel">
       <h1 id="simulator-result-title" ref={heading} tabIndex={-1}>Resultado del simulacro</h1>
-      <p className="simulator-score"><strong>{correct} de {total}</strong> respuestas correctas ({total ? Math.round(correct / total * 100) : 0} %)</p>
+      <p className="simulator-score"><strong>{correct} de {total}</strong> correctas ({total ? Math.round(correct / total * 100) : 0}&nbsp;%)</p>
       <p>La nota incluye gramática, lectura y escucha. Revisa escritura y expresión oral con sus criterios.</p>
     </header>
     {result.parts.map(part => <details className="panel simulator-panel" key={part.title}>
@@ -56,6 +56,7 @@ export function ExamReview({ result, onClose }: { result: ExamResult; onClose: (
       <ol className="simulator-corrections">
         {part.responses.map((row, index) => <li key={index}>
           <h3 lang="en">{row.prompt}</h3>
+          <small>{!row.answer ? 'Sin responder' : row.answer === row.correctAnswer ? 'Correcta' : 'Incorrecta'}</small>
           <p><strong>Tu respuesta.</strong> {row.answer ? <span lang="en">{row.answer}</span> : 'Sin responder'}</p>
           <p><strong>Respuesta correcta.</strong> <span lang="en">{row.correctAnswer}</span></p>
           <p>{row.explanation}</p>
