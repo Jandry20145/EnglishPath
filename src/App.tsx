@@ -1,7 +1,8 @@
+import { Listening } from './Listening'
 import { QuestionCard } from './QuestionCard'
 import { Resources } from './Resources'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Activity, ArrowDownToLine, ArrowLeft, ArrowRight, BookOpen, Bookmark, Brain, Check, CheckCircle2, ChevronDown, Clock3, FileText, Headphones, Home, Lightbulb, Menu, Mic, Moon, Play, RotateCcw, Save, Search, Settings, ShieldCheck, Sun, Target, Trash2, Trophy, Volume2, X } from 'lucide-react'
+import { Activity, ArrowDownToLine, ArrowLeft, ArrowRight, BookOpen, Bookmark, Brain, Check, CheckCircle2, ChevronDown, Clock3, FileText, Headphones, Home, Lightbulb, Menu, Mic, Moon, Play, Save, Search, Settings, ShieldCheck, Sun, Target, Trash2, Trophy, Volume2, X } from 'lucide-react'
 import { db, exportBackup, importBackup, recordAttempt, type Recording } from './db'
 import { grammarModules, type Question } from './data/grammar'
 import glossaries from '../public/content/glossaries.json'
@@ -56,13 +57,6 @@ const readingQuestions: Question[] = [
   { id:'r4', prompt:'What happened after she planned her time?', options:['She had less free time.','She worried less about unfinished tasks.','She stopped seeing her friends.'], answer:'She worried less about unfinished tasks.', explanation:'The text directly says that she worried less because she knew what to do.' },
   { id:'r5', prompt:'What is the writer’s main message?', options:['All students should follow one exact schedule.','Planning helps people choose priorities and protect time to rest.','University students should avoid clubs.'], answer:'Planning helps people choose priorities and protect time to rest.', explanation:'Valeria says planning is about choosing what matters and leaving room to rest.' }
 ]
-const listeningScript = 'Hi, this is a message for Daniel. The study group will meet on Thursday, not Wednesday, because the library is closing early for maintenance. Please bring your notes about the environment project. We will meet in Room 204 at half past four. If you cannot come, send me a message before lunchtime. I have already printed the article, so you do not need to bring a copy. See you there!'
-const listeningQuestions: Question[] = [
-  { id:'l1', prompt:'When will the study group meet?', options:['Wednesday','Thursday','Friday'], answer:'Thursday', explanation:'The speaker changes the meeting to Thursday.' },
-  { id:'l2', prompt:'Why was the meeting changed?', options:['The library is closing early.','The room is being painted.','The group leader is ill.'], answer:'The library is closing early.', explanation:'Maintenance means the library will close early.' },
-  { id:'l3', prompt:'What should Daniel bring?', options:['A printed article','Notes about the environment project','A laptop for the group'], answer:'Notes about the environment project', explanation:'The article has already been printed, but Daniel should bring his project notes.' }
-]
-
 function AudioPreview({ audio }: { audio: Blob }) {
   const [url, setUrl] = useState('')
   useEffect(() => { const objectUrl=URL.createObjectURL(audio);setUrl(objectUrl);return()=>URL.revokeObjectURL(objectUrl) },[audio])
@@ -99,7 +93,7 @@ export default function App() {
         {page==='grammar'&&<GrammarPage refresh={local.refresh} threshold={passThreshold}/>}
         {page==='vocabulary'&&<VocabularyPage refresh={local.refresh}/>}
         {page==='reading'&&<ReadingPage refresh={local.refresh}/>}
-        {page==='listening'&&<ListeningPage refresh={local.refresh}/>}
+        {page==='listening'&&<Listening refresh={local.refresh}/>}
         {page==='writing'&&<WritingPage refresh={local.refresh}/>}
         {page==='speaking'&&<SpeakingPage/>}
         {page==='exam'&&<ExamPage refresh={local.refresh}/>}
@@ -148,12 +142,6 @@ function VocabularyPage({refresh}:{refresh:()=>Promise<void>}) {
 }
 
 function ReadingPage({refresh}:{refresh:()=>Promise<void>}) { return <><PageTitle eyebrow="READING LAB · ORIGINAL B1" title="Lee para encontrar las ideas clave." sub="Texto original de práctica. Envía cada respuesta para ver su explicación."/><div className="reading-layout"><article className="panel reading-paper"><div className="reading-meta"><span>STUDENT LIFE</span><span>~280 WORDS · 4 MIN</span></div><h2>Making time for what matters</h2><p className="reading-lead">A short story about study habits, priorities and finding a routine that lasts.</p>{readingText.split('\n\n').map((paragraph,i)=><p key={i}>{paragraph}</p>)}<div className="reading-words"><BookOpen size={14}/> Original B1 reading · EnglishPath</div></article><aside className="reading-questions"><div className="section-heading"><div><span className="eyebrow">CHECK YOUR UNDERSTANDING</span><h3>Comprehension</h3></div></div>{readingQuestions.map(question=><QuestionCard key={question.id} question={question} topic="Reading: Making time for what matters" refresh={refresh} compact/>)}<div className="transparency-note"><ShieldCheck size={15}/> Las respuestas correctas aparecen solo después de enviar cada intento.</div></aside></div></> }
-
-function ListeningPage({refresh}:{refresh:()=>Promise<void>}) {
-  const [speed,setSpeed]=useState(0.9);const [played,setPlayed]=useState(false);const [voiceError,setVoiceError]=useState(false)
-  const play=()=>{if(!('speechSynthesis'in window)){setVoiceError(true);return}speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(listeningScript);utterance.lang='en-GB';utterance.rate=speed;utterance.onend=()=>setPlayed(true);utterance.onerror=()=>setVoiceError(true);speechSynthesis.speak(utterance)}
-  return <><PageTitle eyebrow="LISTENING LAB · EVERYDAY ENGLISH" title="Escucha los detalles importantes." sub="Práctica original con voz disponible en tu dispositivo. La transcripción queda oculta hasta completar las preguntas."/><div className="listening-layout"><section className="panel audio-panel"><span className="eyebrow">MESSAGE · STUDY GROUP</span><h2>A change of plans</h2><div className="audio-visual"><div className="sound-orb"><Headphones size={23}/></div><div className="waveform">{Array.from({length:32},(_,i)=><i key={i} style={{height:`${12+(Math.sin(i*2.3)+1)*17+(i%5)*2}px`}}/>)}</div></div><div className="audio-controls"><button className="play-button" onClick={play}><Play size={17} fill="currentColor"/> Play audio</button><label>Velocidad <select value={speed} onChange={e=>setSpeed(Number(e.target.value))}><option value={0.75}>0.75×</option><option value={0.9}>0.9×</option><option value={1}>1×</option></select></label><button className="icon-button" onClick={play} aria-label="Repetir"><RotateCcw size={16}/></button></div><div className="listening-note"><Volume2 size={15}/><span>La voz y el acento disponibles dependen de las voces instaladas en tu navegador.</span></div>{voiceError&&<div className="error-inline">No hay una voz de inglés disponible en este navegador. Las preguntas siguen funcionando; prueba en Edge o Chrome.</div>}{played&&<details className="transcript"><summary>Mostrar transcripción después de escuchar</summary><p>{listeningScript}</p></details>}</section><section><div className="section-heading"><div><span className="eyebrow">LISTEN FOR KEY DETAILS</span><h3>Comprueba lo que entendiste</h3></div></div><div className="question-stack">{listeningQuestions.map(question=><QuestionCard key={question.id} question={question} topic="Listening: A change of plans" refresh={refresh} compact/>)}</div></section></div></>
-}
 
 function WritingPage({refresh}:{refresh:()=>Promise<void>}) {
   const [text,setText]=useState('');const [title,setTitle]=useState('Informal email · A weekend plan');const [saved,setSaved]=useState(false);const [seconds,setSeconds]=useState(0);const [active,setActive]=useState(false);const [history,setHistory]=useState<{id?:number;title:string;text:string;updatedAt:string}[]>([])
